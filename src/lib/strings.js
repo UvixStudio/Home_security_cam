@@ -52,10 +52,14 @@ export const t = {
     moveFailed: 'Could not move the camera',
     limit: 'Reached the limit',
     close: 'Close',
+    fullScreen: 'Full screen',
+    exitFullScreen: 'Exit full screen',
     playback: 'Playback',
     playbackShort: 'Playback',
     download: 'Download',
     noRecordings: 'No recordings yet',
+    motion: 'Motion detected',
+    demo: 'Demo data',
     speed: 'Speed',
     previousDay: 'Previous day',
     nextDay: 'Next day',
@@ -79,6 +83,18 @@ export const t = {
     remove: 'Remove device'
   },
   dialog: { cancel: 'Cancel', remove: 'Remove' },
+  quality: { label: 'Video quality', auto: 'Auto', high: 'High', low: 'Low', stuck: 'No signal', waiting: 'Connecting' },
+  calendar: {
+    title: 'Go to date',
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    previousWeek: 'Previous week',
+    nextWeek: 'Next week',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year'
+  },
   cameraSettings: {
     title: 'Device settings',
     rename: 'Rename camera',

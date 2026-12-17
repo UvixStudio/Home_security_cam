@@ -3,6 +3,11 @@ api:
   listen: "127.0.0.1:1984"
 rtsp:
   listen: "127.0.0.1:8554"
+# Lets the phone receive video over Tailscale (this computer's address there).
+webrtc:
+  listen: ":8555"
+  candidates:
+    - 100.115.201.42:8555
 
 streams:
   tapo: rtsp://${TAPO_USER}:${TAPO_PASS}@192.168.10.28:554/stream1

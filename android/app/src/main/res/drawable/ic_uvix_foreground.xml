@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A U holding a camera lens, inside viewfinder corners. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M31,39 V31 H39 M69,31 H77 V39 M77,69 V77 H69 M39,77 H31 V69" android:strokeColor="#17D196" android:strokeWidth="2.5" />
+    <path android:pathData="M41.5,38 V54 A12.5,12.5 0 0 0 66.5,54 V38" android:strokeColor="#FFFFFF" android:strokeWidth="7" />
+    <path android:pathData="M54,47 a6,6 0 1,0 0.01,0 Z" android:strokeColor="#17D196" android:strokeWidth="2.6" />
+    <path android:pathData="M54,50.6 a2.4,2.4 0 1,0 0.01,0 Z" android:fillColor="#5FF1C8" />
+</vector>

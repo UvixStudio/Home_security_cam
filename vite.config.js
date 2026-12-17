@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { homecamApi } from './server/api.js';
 
 const GO2RTC = 'http://127.0.0.1:1984';
-const APP_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+// The last one is this computer's Tailscale address, which the phone uses (`tailscale serve` forwards it here).
+const APP_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://100.115.201.42:5173'];
 
 export default {
   plugins: [react(), tailwindcss(), homecamApi()],

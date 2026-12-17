@@ -3,7 +3,7 @@
   "appName": "Home Cam",
   "webDir": "dist",
   "server": {
-    "url": "http://localhost:5173",
+    "url": "http://100.115.201.42:5173",
     "cleartext": true
   }
 }

@@ -53,7 +53,7 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
   const [removing, setRemoving] = useState(false);
-  const quality = device.quality ?? 'high';
+  const quality = device.quality ?? 'auto';
 
   useEffect(() => {
     api('info', { ip: device.ip })
@@ -137,15 +137,15 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
           {type.subStream && (
             <Row label={s.quality}>
               <div className="flex rounded-full bg-muted p-1">
-                {['high', 'low'].map((q) => (
+                {['auto', 'high', 'low'].map((q) => (
                   <button
                     key={q}
                     type="button"
                     aria-pressed={quality === q}
                     onClick={() => onChange({ ...device, quality: q })}
-                    className={`rounded-full px-4 py-1.5 ${quality === q ? 'bg-primary font-semibold text-primary-foreground' : ''}`}
+                    className={`rounded-full px-3 py-1.5 ${quality === q ? 'bg-primary font-semibold text-primary-foreground' : ''}`}
                   >
-                    {s[q]}
+                    {t.quality[q]}
                   </button>
                 ))}
               </div>

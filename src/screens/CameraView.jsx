@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Settings, Mic, Volume2, VolumeX, Camera, Video, Move, History, } from 'lucide-react';
+import { ArrowLeft, Settings, Mic, Volume2, VolumeX, Camera, Video, Move, History, Maximize, Minimize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import LiveVideo, { grabFrame } from '@/components/LiveVideo';
+import { QualityBadge, useLiveQuality } from '@/components/LiveQuality';
 import PtzPad from '@/components/PtzPad';
 import Presets from '@/components/Presets';
 import Playback from '@/screens/Playback';
@@ -28,15 +29,17 @@ function Action({ icon: Icon, label, active, halo, dimmed, onClick }) {
 export default function CameraView({ device, onBack, onRemove, onChange, onToast }) {
   const type = TYPES[device.type] ?? {};
   const canMove = type.ptz;
-  const stream = device.quality === 'low' ? type.subStream : type.stream;
   const flipped = !!device.flipped;
   const [doomed, setDoomed] = useState(null);
   const [muted, setMuted] = useState(true);
+  const [full, setFull] = useState(false);
   const [panel, setPanel] = useState(true);
   const [playback, setPlayback] = useState(false);
   const [settings, setSettings] = useState(false);
   const [presets, setPresets] = useState([]);
   const video = useRef(null);
+  const quality = device.quality ?? 'auto';
+  const { stream, received, session } = useLiveQuality(quality, type, video);
   const ip = device.ip;
 
   // An inverted picture means the arrows must be inverted too.
@@ -95,12 +98,30 @@ export default function CameraView({ device, onBack, onRemove, onChange, onToast
           </Button>
         </header>
 
-        <div className="mt-2 aspect-video w-full shrink-0 overflow-hidden bg-black">
-          {stream ? (
-            <LiveVideo stream={stream} muted={muted || playback} flipped={flipped} videoRef={video} />
-          ) : (
-            <div className="grid size-full place-items-center px-6 text-center text-sm text-white/70">{t.camera.noStream}</div>
-          )}
+        {/* Full screen is done in CSS: the Android WebView refuses the browser's own full screen. The player
+            stays in place, so the stream is not reconnected. On an upright phone the picture is turned sideways. The frame has the picture's
+            own 16:9 shape, so the buttons sit on the picture and not under the phone's system bar. */}
+        <div className="relative mt-2 aspect-video w-full shrink-0">
+          <div className={full ? 'fixed inset-0 z-[48] bg-black' : 'absolute inset-0 overflow-hidden bg-black'}>
+            <div className={full ? 'absolute left-1/2 top-1/2 aspect-video w-[min(100dvw,177.78dvh)] -translate-x-1/2 -translate-y-1/2 portrait:w-[min(100dvh,177.78dvw)] portrait:rotate-90' : 'relative size-full'}>
+              {stream ? (
+                <LiveVideo key={session} stream={stream} muted={muted || playback} flipped={flipped} videoRef={video} />
+              ) : (
+                <div className="grid size-full place-items-center px-6 text-center text-sm text-white/70">{t.camera.noStream}</div>
+              )}
+              {stream && type.subStream && <QualityBadge choice={quality} received={received} onChoose={(next) => onChange({ ...device, quality: next })} />}
+              {stream && (
+                <button
+                  type="button"
+                  aria-label={full ? t.camera.exitFullScreen : t.camera.fullScreen}
+                  onClick={() => setFull(!full)}
+                  className="absolute bottom-3 right-3 grid size-10 place-items-center rounded-xl bg-black/50 text-white active:scale-95"
+                >
+                  {full ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="flex justify-between px-2 py-4">

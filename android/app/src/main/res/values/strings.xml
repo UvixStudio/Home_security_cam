@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Home Cam</string>
-    <string name="title_activity_main">Home Cam</string>
+    <string name="app_name">UVIX Cam</string>
+    <string name="title_activity_main">UVIX Cam</string>
     <string name="package_name">com.homecam.app</string>
     <string name="custom_url_scheme">com.homecam.app</string>
 </resources>
