@@ -1,0 +1,11 @@
+# Passwords are not stored here; go2rtc.ps1 loads them from .env.
+api:
+  listen: "127.0.0.1:1984"
+rtsp:
+  listen: "127.0.0.1:8554"
+
+streams:
+  tapo: rtsp://${TAPO_USER}:${TAPO_PASS}@192.168.10.28:554/stream1
+  # YGTek firmware: profile0 is the main stream, profile1 the smaller one.
+  cam2: rtsp://${V360_USER}:${V360_PASS}@192.168.10.29:8554/profile0
+  cam2_sub: rtsp://${V360_USER}:${V360_PASS}@192.168.10.29:8554/profile1

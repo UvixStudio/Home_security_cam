@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.tools/
+.claude/skills/reverse-engineer-anything/
+media/
+.claude/settings.local.json
+.claude/skills/
+.env.*
+TODO.md

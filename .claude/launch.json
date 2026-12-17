@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "home-cam",
+      "runtimeExecutable": "C:/Users/uvixo/AppData/Local/nvm/v22.24.0/node.exe",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js"],
+      "port": 5173
+    },
+    {
+      "name": "go2rtc",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-File", "go2rtc.ps1"],
+      "port": 1984
+    }
+  ]
+}
