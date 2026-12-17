@@ -1,5 +1,6 @@
 // Dev-server API: camera movement, saved positions and snapshots. Files are kept under media/<camera ip>/.
 import path from 'node:path';
+import net from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { readEnv } from './env.js';
@@ -15,6 +16,9 @@ const JPEG = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/;
 
 // Only these addresses ever receive credentials, whatever the client asks for.
 const CAMERAS = { '192.168.10.28': { user: 'TAPO_USER', pass: 'TAPO_PASS' } };
+
+// Cameras we can only reach on their video port: enough to tell whether they are on the network.
+const VIDEO_PORTS = { '192.168.10.29': 8554 };
 
 const sessions = new Map();
 
@@ -124,7 +128,25 @@ async function presets({ ip, action, id, name, image }) {
   throw new Refused(400, 'bad action');
 }
 
+function ping(ip, port) {
+  return new Promise((resolve, reject) => {
+    const t0 = performance.now();
+    const socket = net.connect({ host: ip, port, timeout: 3000 });
+    const fail = () => {
+      socket.destroy();
+      reject(new Refused(502, 'not responding'));
+    };
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve({ responseMs: Math.round(performance.now() - t0) });
+    });
+    socket.once('timeout', fail);
+    socket.once('error', fail);
+  });
+}
+
 async function info({ ip }) {
+  if (Object.hasOwn(VIDEO_PORTS, ip)) return { info: await ping(ip, VIDEO_PORTS[ip]) };
   const entry = session(ip);
   return { info: await run(entry, () => entry.camera.info()) };
 }

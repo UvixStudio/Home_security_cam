@@ -48,7 +48,7 @@ function Switch({ checked, label, onChange }) {
 export default function CameraSettings({ device, onBack, onChange, onRemove, onToast }) {
   const type = TYPES[device.type] ?? {};
   // null = still asking, false = no answer.
-  const [info, setInfo] = useState(type.onvif ? null : false);
+  const [info, setInfo] = useState(null);
   const [details, setDetails] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState('');
@@ -56,7 +56,6 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
   const quality = device.quality ?? 'high';
 
   useEffect(() => {
-    if (!type.onvif) return;
     api('info', { ip: device.ip })
       .then((data) => setInfo(data.info))
       .catch(() => setInfo(false));
@@ -68,7 +67,7 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
     setRenaming(false);
   }
 
-  const status = info === null ? s.checking : info ? s.online : type.onvif ? s.offline : '—';
+  const status = info === null ? s.checking : info ? s.online : s.offline;
 
   return (
     <div className="app-bg fixed inset-0 z-[45] overflow-y-auto bg-background pb-10">
@@ -107,7 +106,7 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
             <ChevronDown className={`size-5 text-muted-foreground transition ${details ? 'rotate-180' : ''}`} />
           </button>
           {details &&
-            (info ? (
+            (info?.model ? (
               <>
                 <Row label={s.model}>{`${info.manufacturer} ${info.model}`}</Row>
                 <Row label={s.firmware}>
