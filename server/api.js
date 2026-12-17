@@ -124,6 +124,11 @@ async function presets({ ip, action, id, name, image }) {
   throw new Refused(400, 'bad action');
 }
 
+async function info({ ip }) {
+  const entry = session(ip);
+  return { info: await run(entry, () => entry.camera.info()) };
+}
+
 async function snapshot({ ip, image }) {
   const data = typeof image === 'string' && image.match(JPEG)?.[1];
   if (!IP.test(ip) || !data) throw new Refused(400, 'bad snapshot');
@@ -136,6 +141,7 @@ async function snapshot({ ip, image }) {
 
 const ROUTES = {
   '/api/ptz': { handle: move, limit: 200 },
+  '/api/info': { handle: info, limit: 200 },
   '/api/presets': { handle: presets, limit: 500_000 },
   '/api/snapshot': { handle: snapshot, limit: 8_000_000 }
 };

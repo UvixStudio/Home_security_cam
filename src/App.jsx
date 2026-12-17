@@ -31,18 +31,22 @@ export default function App() {
   }
 
   function remove(device) {
-    if (!confirm(t.device.confirmRemove(device.name))) return;
     update(devices.filter((d) => d.id !== device.id));
     setOpen(null);
   }
 
+  function change(device) {
+    update(devices.map((d) => (d.id === device.id ? device : d)));
+    setOpen(device);
+  }
+
   return (
-    <div className="mx-auto min-h-dvh max-w-md pb-32">
+    <div className="app-bg mx-auto min-h-dvh max-w-md pb-32">
       {screen === 'home' && <Home devices={devices} onOpen={setOpen} onToast={setToast} />}
       {screen === 'add' && <AddDevice onAdd={add} onToast={setToast} />}
       {screen === 'settings' && <SettingsScreen />}
 
-      {open && <CameraView device={open} onBack={() => setOpen(null)} onRemove={() => remove(open)} onToast={setToast} />}
+      {open && <CameraView device={open} onBack={() => setOpen(null)} onRemove={() => remove(open)} onChange={change} onToast={setToast} />}
 
       {toast && (
         <div className="fixed inset-x-0 bottom-28 z-[60] flex justify-center px-4">

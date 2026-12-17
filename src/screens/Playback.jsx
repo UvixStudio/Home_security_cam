@@ -29,7 +29,7 @@ export default function Playback({ onBack, onToast }) {
   const shiftDay = (delta) => setDay(new Date(day.getFullYear(), day.getMonth(), day.getDate() + delta));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-background">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-background app-bg">
       <div className="mx-auto max-w-md">
         <header className="flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <Button variant="ghost" size="icon-lg" aria-label={t.camera.back} onClick={onBack}>

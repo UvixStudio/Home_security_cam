@@ -62,7 +62,7 @@ export default function PtzPad({ disabled, onMove, onHold, onStop }) {
     <div
       dir="ltr"
       className={cn(
-        'relative mx-auto aspect-square w-full touch-none select-none overflow-hidden rounded-[2.75rem] border bg-card shadow-sm',
+        'relative mx-auto aspect-square w-full touch-none select-none overflow-hidden rounded-[2.75rem] surface border bg-card shadow-sm',
         disabled && 'opacity-40'
       )}
       onContextMenu={(e) => e.preventDefault()}

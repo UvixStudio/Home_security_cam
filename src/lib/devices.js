@@ -1,7 +1,7 @@
 import { Video, Plug, ToggleRight } from 'lucide-react';
 import { t } from '@/lib/strings';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const KEY = 'homecam.devices';
 
 export const CATEGORIES = [
@@ -13,8 +13,8 @@ export const CATEGORIES = [
 
 // stream = go2rtc stream name (see go2rtc.yaml). Without it the device has no live video yet.
 export const TYPES = {
-  tapo: { label: 'Tapo', category: 'camera', stream: 'tapo', ptz: true },
-  v380: { label: 'V360', category: 'camera', stream: 'cam2' },
+  tapo: { label: 'Tapo', category: 'camera', stream: 'tapo', subStream: 'tapo_sub', ptz: true, onvif: true },
+  v380: { label: 'V360', category: 'camera', stream: 'cam2', subStream: 'cam2_sub' },
   other: { label: t.device.otherCamera, category: 'camera' }
 };
 

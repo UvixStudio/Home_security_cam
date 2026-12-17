@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { t } from '@/lib/strings';
 
 // Three and a half slots fit the screen, so it is obvious the row scrolls.
+const MIN_SLOTS = 4;
 const SLOT = 'w-[27.5%] shrink-0';
 
 // First CamN that isn't taken.
@@ -19,6 +20,8 @@ export default function Presets({ presets, onGoto, onSave, onRemove }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const placeholder = nextName(presets);
+  // There is always at least one free slot after the saved ones.
+  const empty = Math.max(1, MIN_SLOTS - presets.length);
 
   function open() {
     setName('');
@@ -33,8 +36,11 @@ export default function Presets({ presets, onGoto, onSave, onRemove }) {
 
   return (
     <>
-      <h3 className="px-4 text-xs font-semibold text-primary">{t.camera.presets}</h3>
-      {/* Saved positions stay packed from the left, followed by the next free slot and the add button. */}
+      <div className="flex items-center gap-3 px-6">
+        <span className="h-px flex-1 bg-linear-to-r from-transparent to-primary/70" />
+        <h3 className="text-xs font-semibold tracking-wide text-primary">{t.camera.presets}</h3>
+        <span className="h-px flex-1 bg-linear-to-r from-primary/70 to-transparent" />
+      </div>
       <div className="flex items-center gap-2.5 overflow-x-auto px-4 pb-3 pt-2.5">
         {presets.map((p) => (
           <div key={p.id} className={`relative ${SLOT}`}>
@@ -52,10 +58,17 @@ export default function Presets({ presets, onGoto, onSave, onRemove }) {
             </button>
           </div>
         ))}
-        <button type="button" aria-label={t.camera.savePreset} onClick={open} className={`aspect-square rounded-2xl border-2 border-dashed ${SLOT}`} />
-        <button type="button" aria-label={t.camera.savePreset} onClick={open} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-black transition active:scale-95">
-          <Plus className="size-6" strokeWidth={2.5} />
-        </button>
+        {Array.from({ length: empty }, (_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={t.camera.savePreset}
+            onClick={open}
+            className={`surface grid aspect-square place-items-center rounded-2xl border-2 border-dashed border-primary/25 text-primary/50 transition active:scale-95 ${SLOT}`}
+          >
+            <Plus className="size-6" />
+          </button>
+        ))}
       </div>
 
       <Sheet open={adding} onOpenChange={setAdding}>

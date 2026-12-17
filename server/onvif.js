@@ -2,6 +2,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 const escapeXml = (s) => s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
+const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&apos;': "'" };
+const unescapeXml = (s) => s.replace(/&(lt|gt|amp|quot|apos);/g, (entity) => ENTITIES[entity]);
 
 export function onvifCamera({ host, port = 2020, user, pass }) {
   const url = `http://${host}:${port}/onvif/service`;
@@ -49,6 +51,24 @@ export function onvifCamera({ host, port = 2020, user, pass }) {
   const ptz = 'xmlns="http://www.onvif.org/ver20/ptz/wsdl"';
 
   return {
+    // Model, firmware and network details. These requests need the clock offset that ready() sets.
+    async info() {
+      await ready();
+      const device = 'xmlns="http://www.onvif.org/ver10/device/wsdl"';
+      const t0 = performance.now();
+      const about = await call(`<GetDeviceInformation ${device}/>`);
+      const responseMs = Math.round(performance.now() - t0);
+      const network = await call(`<GetNetworkInterfaces ${device}/>`).catch(() => '');
+      const read = (text, tag) => unescapeXml(text.match(new RegExp(`<(?:\\w+:)?${tag}>([^<]*)<`))?.[1] ?? '');
+      return {
+        manufacturer: read(about, 'Manufacturer'),
+        model: read(about, 'Model'),
+        firmware: read(about, 'FirmwareVersion'),
+        serial: read(about, 'SerialNumber'),
+        mac: read(network, 'HwAddress'),
+        responseMs
+      };
+    },
     async moveTo(x, y) {
       const token = await ready();
       await call(`<AbsoluteMove ${ptz}><ProfileToken>${token}</ProfileToken><Position><PanTilt xmlns="http://www.onvif.org/ver10/schema" x="${Number(x)}" y="${Number(y)}"/></Position></AbsoluteMove>`);

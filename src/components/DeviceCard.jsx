@@ -11,7 +11,7 @@ export default function DeviceCard({ device, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(device)}
-      className="flex flex-col items-start gap-3 rounded-3xl bg-card p-4 text-start shadow-sm transition active:scale-[0.97]"
+      className="flex flex-col items-start gap-3 rounded-3xl surface border bg-card p-4 text-start shadow-sm transition active:scale-[0.97]"
     >
       <div className="flex w-full items-start justify-between">
         <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">

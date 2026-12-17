@@ -89,18 +89,18 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.215 0.01 195);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.79 0.12 180);
+    --primary: #17d196;
     --primary-foreground: oklch(0.2 0.03 190);
     --secondary: oklch(0.27 0.012 195);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.27 0.012 195);
     --muted-foreground: oklch(0.708 0 0);
     --accent: oklch(0.3 0.035 185);
-    --accent-foreground: oklch(0.86 0.1 180);
+    --accent-foreground: #5ff1c8;
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 9%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.79 0.12 180);
+    --ring: #17d196;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -129,3 +129,16 @@
 }
 html, body, #root { min-height: 100dvh; }
 body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; padding-top: env(safe-area-inset-top); }
+/* Soft turquoise light from two corners, behind every screen. */
+.dark .app-bg {
+  background:
+    radial-gradient(110% 45% at 100% 0%, color-mix(in oklab, var(--primary) 17%, transparent), transparent 70%),
+    radial-gradient(100% 40% at 0% 62%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+    radial-gradient(120% 35% at 60% 100%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+.dark .surface {
+  background-image: linear-gradient(155deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 62%);
+}

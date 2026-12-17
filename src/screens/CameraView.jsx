@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Settings, Mic, Volume2, VolumeX, Camera, Video, Move, History, HardDrive, Trash2 } from 'lucide-react';
+import { ArrowLeft, Settings, Mic, Volume2, VolumeX, Camera, Video, Move, History, } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import LiveVideo, { grabFrame } from '@/components/LiveVideo';
 import PtzPad from '@/components/PtzPad';
 import Presets from '@/components/Presets';
 import Playback from '@/screens/Playback';
+import CameraSettings from '@/screens/CameraSettings';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { TYPES, api } from '@/lib/devices';
 import { t } from '@/lib/strings';
 
@@ -13,7 +14,7 @@ function Action({ icon: Icon, label, active, halo, dimmed, onClick }) {
   return (
     <button type="button" onClick={onClick} className={`flex w-14 flex-col items-center gap-1.5 text-[11px] font-medium ${halo ? 'text-primary' : 'text-muted-foreground'} ${dimmed ? 'opacity-40' : ''}`}>
       <span
-        className={`grid size-12 place-items-center rounded-full border transition active:scale-95 ${active ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground'} ${
+        className={`grid size-12 place-items-center rounded-full border transition active:scale-95 ${active ? 'bg-primary text-primary-foreground' : 'surface bg-card text-foreground'} ${
           halo ? 'border-primary shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_22%,transparent),0_0_22px_color-mix(in_oklab,var(--primary)_55%,transparent)]' : ''
         }`}
       >
@@ -24,8 +25,12 @@ function Action({ icon: Icon, label, active, halo, dimmed, onClick }) {
   );
 }
 
-export default function CameraView({ device, onBack, onRemove, onToast }) {
-  const { stream, ptz: canMove } = TYPES[device.type] ?? {};
+export default function CameraView({ device, onBack, onRemove, onChange, onToast }) {
+  const type = TYPES[device.type] ?? {};
+  const canMove = type.ptz;
+  const stream = device.quality === 'low' ? type.subStream : type.stream;
+  const flipped = !!device.flipped;
+  const [doomed, setDoomed] = useState(null);
   const [muted, setMuted] = useState(true);
   const [panel, setPanel] = useState(true);
   const [playback, setPlayback] = useState(false);
@@ -34,7 +39,9 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
   const video = useRef(null);
   const ip = device.ip;
 
-  const drive = (direction) => api('ptz', { ip, direction }).catch(() => onToast(t.camera.moveFailed));
+  // An inverted picture means the arrows must be inverted too.
+  const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+  const drive = (direction) => api('ptz', { ip, direction: (flipped && OPPOSITE[direction]) || direction }).catch(() => onToast(t.camera.moveFailed));
   const holdMove = async () => {
     const { limit } = (await drive('hold')) ?? {};
     if (limit) onToast(t.camera.limit);
@@ -57,7 +64,7 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
   }, [ip]);
 
   async function takeSnapshot() {
-    const image = grabFrame(video.current, 4096);
+    const image = grabFrame(video.current, 4096, flipped);
     if (!image) return onToast(t.camera.noPicture);
     try {
       await api('snapshot', { ip, image });
@@ -68,17 +75,13 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
   }
 
   async function savePreset(name) {
-    if (await preset({ action: 'save', name, image: grabFrame(video.current, 320) })) onToast(t.camera.presetSaved(name));
-  }
-
-  function removePreset(p) {
-    if (confirm(t.device.confirmRemove(p.name))) preset({ action: 'remove', id: p.id });
+    if (await preset({ action: 'save', name, image: grabFrame(video.current, 320, flipped) })) onToast(t.camera.presetSaved(name));
   }
 
   const soon = (what) => () => onToast(t.camera.soon(what));
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-background">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-background app-bg">
       <div className="mx-auto flex min-h-full max-w-md flex-col">
         <header className="flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <Button variant="ghost" size="icon-lg" aria-label={t.camera.back} onClick={onBack}>
@@ -94,7 +97,7 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
 
         <div className="mt-2 aspect-video w-full shrink-0 overflow-hidden bg-black">
           {stream ? (
-            <LiveVideo stream={stream} muted={muted || playback} videoRef={video} />
+            <LiveVideo stream={stream} muted={muted || playback} flipped={flipped} videoRef={video} />
           ) : (
             <div className="grid size-full place-items-center px-6 text-center text-sm text-white/70">{t.camera.noStream}</div>
           )}
@@ -114,7 +117,7 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
             <div className="mx-auto w-52 py-2">
               <PtzPad onMove={drive} onHold={holdMove} onStop={() => drive('stop')} />
             </div>
-            <Presets presets={presets} onGoto={(p) => preset({ action: 'goto', id: p.id })} onSave={savePreset} onRemove={removePreset} />
+            <Presets presets={presets} onGoto={(p) => preset({ action: 'goto', id: p.id })} onSave={savePreset} onRemove={setDoomed} />
           </section>
         )}
         {!canMove && <p className="px-8 py-10 text-center text-sm text-muted-foreground">{t.camera.noPtz}</p>}
@@ -122,23 +125,17 @@ export default function CameraView({ device, onBack, onRemove, onToast }) {
 
       {playback && <Playback onBack={() => setPlayback(false)} onToast={onToast} />}
 
-      <Sheet open={settings} onOpenChange={setSettings}>
-        <SheetContent side="bottom" className="rounded-t-3xl p-5">
-          <SheetHeader className="p-0">
-            <SheetTitle className="text-xl">{t.camera.settings}</SheetTitle>
-          </SheetHeader>
-          <div className="flex items-center gap-3 rounded-2xl border p-4">
-            <HardDrive className="size-6 text-muted-foreground" />
-            <div>
-              <div className="font-medium">{t.camera.storage}</div>
-              <div className="text-sm text-muted-foreground">{t.camera.storageUnknown}</div>
-            </div>
-          </div>
-          <Button variant="destructive" size="lg" className="w-full rounded-2xl" onClick={onRemove}>
-            <Trash2 /> {t.camera.remove}
-          </Button>
-        </SheetContent>
-      </Sheet>
+      {settings && <CameraSettings device={device} onBack={() => setSettings(false)} onChange={onChange} onRemove={onRemove} onToast={onToast} />}
+
+      <ConfirmDialog
+        open={!!doomed}
+        title={t.device.confirmRemove(doomed?.name ?? '')}
+        onCancel={() => setDoomed(null)}
+        onConfirm={() => {
+          preset({ action: 'remove', id: doomed.id });
+          setDoomed(null);
+        }}
+      />
     </div>
   );
 }
