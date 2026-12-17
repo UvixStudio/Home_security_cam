@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Video, Wifi, ChevronDown, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import Modal from '@/components/Modal';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { TYPES, api, typeLabel } from '@/lib/devices';
 import { t } from '@/lib/strings';
@@ -167,17 +167,12 @@ export default function CameraSettings({ device, onBack, onChange, onRemove, onT
         </Button>
       </div>
 
-      <Sheet open={renaming} onOpenChange={setRenaming}>
-        <SheetContent side="top" className="rounded-b-3xl p-5">
-          <SheetHeader className="p-0">
-            <SheetTitle className="text-xl">{s.rename}</SheetTitle>
-          </SheetHeader>
+      <Modal open={renaming} onClose={() => setRenaming(false)} title={s.rename}>
           <form onSubmit={rename} className="space-y-4">
             <Input aria-label={t.add.name} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="off" className="h-12" />
             <Button type="submit" size="lg" className="w-full rounded-2xl">{t.add.save}</Button>
           </form>
-        </SheetContent>
-      </Sheet>
+      </Modal>
 
       <ConfirmDialog open={removing} title={t.device.confirmRemove(device.name)} onCancel={() => setRemoving(false)} onConfirm={onRemove} />
     </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import Modal from '@/components/Modal';
 import { t } from '@/lib/strings';
 
 // Three and a half slots fit the screen, so it is obvious the row scrolls.
@@ -71,17 +71,12 @@ export default function Presets({ presets, onGoto, onSave, onRemove }) {
         ))}
       </div>
 
-      <Sheet open={adding} onOpenChange={setAdding}>
-        <SheetContent side="top" className="rounded-b-3xl p-5">
-          <SheetHeader className="p-0">
-            <SheetTitle className="text-xl">{t.camera.savePreset}</SheetTitle>
-          </SheetHeader>
+      <Modal open={adding} onClose={() => setAdding(false)} title={t.camera.savePreset}>
           <form onSubmit={submit} className="space-y-4">
             <Input aria-label={t.add.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={placeholder} maxLength={30} autoComplete="off" className="h-12 placeholder:text-muted-foreground/50" />
             <Button type="submit" size="lg" className="w-full rounded-2xl">{t.add.save}</Button>
           </form>
-        </SheetContent>
-      </Sheet>
+      </Modal>
     </>
   );
 }

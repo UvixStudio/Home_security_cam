@@ -136,7 +136,6 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; padd
     radial-gradient(100% 40% at 0% 62%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
     radial-gradient(120% 35% at 60% 100%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%),
     var(--background);
-  background-attachment: fixed;
 }
 
 .dark .surface {
