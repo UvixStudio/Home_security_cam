@@ -17,13 +17,13 @@ export function onvifCamera({ host, port = 2020, user, pass }) {
     return `<s:Header><Security xmlns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"><UsernameToken><Username>${escapeXml(user)}</Username><Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordDigest">${digest}</Password><Nonce>${nonce.toString('base64')}</Nonce><Created xmlns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">${created}</Created></UsernameToken></Security></s:Header>`;
   }
 
-  async function call(body, auth = true) {
+  async function call(body, auth = true, target = url, timeout = 5000) {
     const envelope = `<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope">${auth ? security() : ''}<s:Body>${body}</s:Body></s:Envelope>`;
-    const response = await fetch(url, {
+    const response = await fetch(target, {
       method: 'POST',
       headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
       body: envelope,
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(timeout)
     });
     const text = await response.text();
     if (!response.ok || text.includes(':Fault>')) {
@@ -51,6 +51,23 @@ export function onvifCamera({ host, port = 2020, user, pass }) {
   const ptz = 'xmlns="http://www.onvif.org/ver20/ptz/wsdl"';
 
   return {
+    // Motion events (ONVIF PullPoint). Returns a function that waits for the next batch of messages.
+    async subscribe(minutes) {
+      await ready();
+      const events = 'xmlns="http://www.onvif.org/ver10/events/wsdl"';
+      const created = await call(`<CreatePullPointSubscription ${events}><InitialTerminationTime>PT${Math.ceil(minutes) + 1}M</InitialTerminationTime></CreatePullPointSubscription>`);
+      const address = unescapeXml(created.match(/<(?:[\w-]+:)?Address>([^<]+)</)?.[1] ?? url);
+      const pull = async () => {
+        const text = await call(`<PullMessages ${events}><Timeout>PT5S</Timeout><MessageLimit>20</MessageLimit></PullMessages>`, true, address, 15000);
+        return [...text.matchAll(/<(?:[\w-]+:)?NotificationMessage>([\s\S]*?)<\/(?:[\w-]+:)?NotificationMessage>/g)].map(([, message]) => ({
+          topic: message.match(/<(?:[\w-]+:)?Topic[^>]*>([^<]+)</)?.[1] ?? '',
+          data: Object.fromEntries([...message.matchAll(/SimpleItem\b[^>]*>/g)].map(([item]) => [item.match(/\bName="([^"]*)"/)?.[1], item.match(/\bValue="([^"]*)"/)?.[1]])),
+          raw: message
+        }));
+      };
+      pull.close = () => call('<Unsubscribe xmlns="http://docs.oasis-open.org/wsn/b-2"/>', true, address);
+      return pull;
+    },
     // Model, firmware and network details. These requests need the clock offset that ready() sets.
     async info() {
       await ready();

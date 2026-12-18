@@ -61,6 +61,8 @@ export const t = {
     motion: 'Motion detected',
     demo: 'Demo data',
     speed: 'Speed',
+    previousEvent: 'Previous motion',
+    nextEvent: 'Next motion',
     previousDay: 'Previous day',
     nextDay: 'Next day',
     timeline: 'Timeline',
@@ -82,6 +84,24 @@ export const t = {
     samplePresets: ['Entrance', 'Living room', 'Kitchen'],
     remove: 'Remove device'
   },
+  storage: {
+    title: 'Recordings storage',
+    change: 'Storage limit',
+    amount: 'Gigabytes',
+    save: 'Save',
+    confirm: 'Delete oldest',
+    failed: 'Could not update the storage',
+    almostFull: 'Storage is almost full. Recording goes on, and the oldest clips are deleted to make room.',
+    increase: 'Increase limit',
+    clean: 'Delete old',
+    keep: 'Keep the last',
+    days: 'days',
+    delete: 'Delete',
+    confirmClean: (days) => `Delete all recordings older than the last ${days} days? This cannot be undone.`,
+    room: (limit, free) => `Up to ${limit} GB. Free on the computer: ${free} GB`,
+    confirmShrink: (gb) => `Shrink to ${gb} GB? The oldest recordings will be deleted.`
+  },
+  player: { play: 'Play', pause: 'Pause', position: 'Position' },
   dialog: { cancel: 'Cancel', remove: 'Remove' },
   quality: { label: 'Video quality', auto: 'Auto', high: 'High', low: 'Low', stuck: 'No signal', waiting: 'Connecting' },
   calendar: {

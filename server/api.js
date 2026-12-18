@@ -2,9 +2,10 @@
 import path from 'node:path';
 import net from 'node:net';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { readEnv } from './env.js';
 import { onvifCamera } from './onvif.js';
+import { deleteOlderThan, saveMaxGb, storageState } from './storage.js';
 
 const SPEED = 0.5;
 const VELOCITY = { up: [0, SPEED], down: [0, -SPEED], left: [-SPEED, 0], right: [SPEED, 0] };
@@ -15,7 +16,7 @@ const IP = /^(\d{1,3}\.){3}\d{1,3}$/;
 const JPEG = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/;
 
 // Only these addresses ever receive credentials, whatever the client asks for.
-const CAMERAS = { '192.168.10.28': { user: 'TAPO_USER', pass: 'TAPO_PASS' } };
+const CAMERAS = { '192.168.10.28': { user: 'TAPO_USER', pass: 'TAPO_PASS', folder: 'Tapo' } };
 
 // Cameras we can only reach on their video port: enough to tell whether they are on the network.
 const VIDEO_PORTS = { '192.168.10.29': 8554 };
@@ -161,7 +162,45 @@ async function snapshot({ ip, image }) {
   return { file };
 }
 
+// Clips saved by recorder.js under Playback/<camera>/<day>/<start time>.mp4; the files are served as they are.
+async function recordings({ ip, day }) {
+  if (!Object.hasOwn(CAMERAS, ip) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Refused(400, 'bad request');
+  const url = `Playback/${CAMERAS[ip].folder}/${day}`;
+  const folder = path.join(import.meta.dirname, '..', url);
+  const files = await readdir(folder).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const clips = [];
+  for (const file of files.sort()) {
+    const time = file.match(/^(\d\d)-(\d\d)-(\d\d)\.mp4$/);
+    if (!time) continue;
+    const from = time[1] * 3600 + time[2] * 60 + Number(time[3]);
+    const { mtime, size } = await stat(path.join(folder, file));
+    // The file was last written when the recording ended.
+    const end = mtime.getHours() * 3600 + mtime.getMinutes() * 60 + mtime.getSeconds();
+    if (size) clips.push({ from, length: Math.max(1, (end - from + 86400) % 86400), size, url: `/${url}/${file}` });
+  }
+  // The other days that have recordings, so the app can jump between events across days.
+  const days = (await readdir(path.dirname(folder)).catch(() => [])).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name)).sort();
+  return { clips, days, storage: await storageState() };
+}
+
+async function storage({ maxGb, keepDays }) {
+  if (keepDays !== undefined) {
+    if (!Number.isInteger(keepDays) || keepDays < 1) throw new Refused(400, 'bad number of days');
+    await deleteOlderThan(keepDays);
+    return { storage: await storageState() };
+  }
+  const { limitGb } = await storageState();
+  if (!Number.isInteger(maxGb) || maxGb < 1 || maxGb > limitGb) throw new Refused(400, 'bad size');
+  await saveMaxGb(maxGb);
+  return { storage: await storageState() };
+}
+
 const ROUTES = {
+  '/api/storage': { handle: storage, limit: 200 },
+  '/api/recordings': { handle: recordings, limit: 200 },
   '/api/ptz': { handle: move, limit: 200 },
   '/api/info': { handle: info, limit: 200 },
   '/api/presets': { handle: presets, limit: 500_000 },

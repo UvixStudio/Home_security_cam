@@ -144,7 +144,7 @@ export default function CameraView({ device, onBack, onRemove, onChange, onToast
         {!canMove && <p className="px-8 py-10 text-center text-sm text-muted-foreground">{t.camera.noPtz}</p>}
       </div>
 
-      {playback && <Playback onBack={() => setPlayback(false)} onToast={onToast} />}
+      {playback && <Playback device={device} onBack={() => setPlayback(false)} onToast={onToast} />}
 
       {settings && <CameraSettings device={device} onBack={() => setSettings(false)} onChange={onChange} onRemove={onRemove} onToast={onToast} />}
 

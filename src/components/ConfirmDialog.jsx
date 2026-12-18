@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { t } from '@/lib/strings';
 
 // Replaces the browser's confirm(), which shows up as a plain Android box.
-export default function ConfirmDialog({ open, title, onConfirm, onCancel }) {
+export default function ConfirmDialog({ open, title, confirmLabel = t.dialog.remove, onConfirm, onCancel }) {
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => !next && onCancel()}>
       <AlertDialog.Portal>
@@ -15,7 +15,7 @@ export default function ConfirmDialog({ open, title, onConfirm, onCancel }) {
               {t.dialog.cancel}
             </Button>
             <Button variant="destructive" className="rounded-2xl" onClick={onConfirm}>
-              {t.dialog.remove}
+              {confirmLabel}
             </Button>
           </div>
         </AlertDialog.Popup>

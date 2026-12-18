@@ -1,0 +1,2 @@
+# pip install -r server/requirements.txt into .tools/pytapo-venv
+pytapo==3.4.45
